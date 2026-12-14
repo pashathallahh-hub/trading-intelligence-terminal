@@ -1,2 +1,42 @@
-# trading-intelligence-terminal
-Personal crypto journal and performance dashboard
+# Trading Intelligence Terminal
+
+Personal crypto journal and performance dashboard for manually recorded Bybit USDT linear perpetual trades. Milestone 1 provides the dark terminal shell and four routes.
+
+## Local setup
+
+Use Node.js 24 LTS and npm. Node.js 22 is also supported.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open [localhost:3000](http://localhost:3000).
+
+| Route        | Screen                |
+| ------------ | --------------------- |
+| `/`          | Overview              |
+| `/analytics` | Performance Analytics |
+| `/journal`   | Trading Journal       |
+| `/settings`  | Settings              |
+
+The shell requires no environment variables. Future milestones can document required variable names in `.env.example` and keep local values in `.env.local`. The Journal and Analytics controls are placeholders, and Settings displays the workspace defaults.
+
+## Checks
+
+```sh
+npm run lint
+npm run typecheck
+npm run format:check
+npm run build
+```
+
+To smoke-test the production build, run `npm start` in one terminal and `npm run test:smoke` in another. The route checks use `http://127.0.0.1:3000` by default. Set `TERMINAL_TEST_BASE_URL` to test a different local listener.
+
+Run `npm run format` to format project files. The original project context document is excluded from autoformatting.
+
+## Project references
+
+- [V1 project context](Trading_Intelligence_Terminal_Project_Context_V1.md)
+- [Design system](DESIGN_SYSTEM.md)
+- [Milestone status](TASKS.md)
