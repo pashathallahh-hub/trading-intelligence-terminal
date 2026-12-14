@@ -14,7 +14,6 @@ const preferences = [
     description: "Trading scope for this journal.",
     icon: Layers3,
     values: [
-      { label: "Exchange", value: workspace.exchange },
       { label: "Instrument", value: workspace.instrument },
       { label: "Trade entry", value: "Manual" },
     ],

@@ -15,7 +15,7 @@ export default function JournalPage() {
     <>
       <PageHeader
         title="Trading Journal"
-        description="Review your Bybit USDT linear perpetual positions and fills."
+        description="Review your perpetual positions and fills."
         action={
           <Button disabled>
             <Plus aria-hidden="true" />
