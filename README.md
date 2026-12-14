@@ -1,6 +1,6 @@
 # Trading Intelligence Terminal
 
-Personal crypto journal and performance dashboard for manually recorded Bybit USDT linear perpetual trades. Milestone 1 provides the dark terminal shell and four routes.
+Personal crypto journal and performance dashboard for manually recorded Bybit USDT linear perpetual trades. The project includes a four-route terminal shell and a standalone financial engine. The [V1 financial rules](docs/financial-rules-v1.md) supersede earlier financial and trade model assumptions in the project context.
 
 ## Local setup
 
@@ -25,11 +25,14 @@ The shell requires no environment variables. Future milestones can document requ
 ## Checks
 
 ```sh
+npm test
 npm run lint
 npm run typecheck
 npm run format:check
 npm run build
 ```
+
+The financial tests use the Node.js test runner through `tsx` and run independently of the server.
 
 To smoke-test the production build, run `npm start` in one terminal and `npm run test:smoke` in another. The route checks use `http://127.0.0.1:3000` by default. Set `TERMINAL_TEST_BASE_URL` to test a different local listener.
 

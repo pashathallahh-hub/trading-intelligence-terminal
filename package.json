@@ -13,7 +13,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test:smoke": "node --test tests/routes.test.mjs"
+    "test:smoke": "node --test tests/routes.test.mjs",
+    "test": "tsx --test tests/financial/*.test.ts"
   },
   "dependencies": {
     "@fontsource-variable/geist": "5.3.1",
@@ -21,6 +22,7 @@
     "@radix-ui/react-slot": "1.5.3",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
+    "decimal.js": "10.6.0",
     "lucide-react": "1.91.0",
     "next": "16.5.1",
     "react": "19.3.1",
@@ -36,6 +38,7 @@
     "eslint-config-next": "16.5.1",
     "prettier": "3.10.3",
     "tailwindcss": "4.3.5",
+    "tsx": "4.23.16",
     "typescript": "5.9.3"
   }
 }
