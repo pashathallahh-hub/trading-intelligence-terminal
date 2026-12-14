@@ -8,10 +8,11 @@ Use Node.js 24 LTS and npm. Node.js 22 is also supported.
 
 ```sh
 npm ci
+# Configure the two public settings before starting the server.
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000).
+Follow the [private authentication guide](docs/auth-security-v1.md) and open [Sign in](http://localhost:3000/login).
 
 | Route        | Screen                |
 | ------------ | --------------------- |
@@ -20,7 +21,7 @@ Open [localhost:3000](http://localhost:3000).
 | `/journal`   | Trading Journal       |
 | `/settings`  | Settings              |
 
-The shell requires no environment variables. Follow the [Supabase setup guide](docs/supabase-setup.md) before using the client helpers. Never commit `.env.local`. The Journal and Analytics controls are placeholders, and Settings displays the workspace defaults.
+All four pages require a verified session. Configure the [Supabase public settings](docs/supabase-setup.md) before building. Never commit `.env.local`. The Journal and Analytics controls are placeholders, and Settings displays the workspace defaults.
 
 ## Checks
 
@@ -32,7 +33,7 @@ npm run format:check
 npm run build
 ```
 
-The financial tests use the Node.js test runner through `tsx` and run independently of the server.
+The financial, authentication and local PostgreSQL policy tests use the Node.js test runner through `tsx` and run independently of the server.
 
 To smoke-test the production build, run `npm start` in one terminal and `npm run test:smoke` in another. The route checks use `http://127.0.0.1:3000` by default. Set `TERMINAL_TEST_BASE_URL` to test a different local listener.
 

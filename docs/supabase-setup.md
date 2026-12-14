@@ -1,6 +1,6 @@
 # Supabase setup for Next.js 16
 
-The shell and financial tests work without Supabase configuration. The helpers validate configuration when called. No current page calls them.
+Configure Supabase before starting the terminal or building for deployment. See [private authentication](auth-security-v1.md) for Dashboard settings and confirmed owner account setup. The automated unit tests run offline.
 
 ## Local setup
 
@@ -31,4 +31,4 @@ const supabase = await createClient();
 
 The server helper awaits Next.js cookies. Server Components can read cookies. Server Actions and Route Handlers can also write cookies. In a Route Handler, pass a mutable `Headers` instance to `await createClient(headers)` and include those headers in the returned response so Supabase cache controls accompany cookie writes. Never cache responses that set session cookies.
 
-Stage 4C will add authentication, Next.js 16 `proxy.ts` for session refresh, and ownership policies and grants. Stage 4B has no middleware, proxy, redirects or database calls. Local builds and route checks do not test live project connectivity or authenticated sessions.
+Stage 4C uses Next.js 16 `src/proxy.ts` for refresh and verifies claims again on the server. The terminal has no journal database calls yet. Local builds and route checks do not test live project connectivity or authenticated sessions.

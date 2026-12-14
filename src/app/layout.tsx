@@ -4,7 +4,6 @@ import "@/app/globals.css";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
-import { TerminalShell } from "@/components/layout/terminal-shell";
 import { workspace } from "@/lib/workspace";
 
 export const metadata: Metadata = {
@@ -18,9 +17,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body>
-        <TerminalShell>{children}</TerminalShell>
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

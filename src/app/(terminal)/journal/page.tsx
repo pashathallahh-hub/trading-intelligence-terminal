@@ -1,4 +1,5 @@
 import { ArrowLeftRight, ListFilter, Plus, Search, Tags } from "lucide-react";
+import { requireUser } from "@/lib/supabase/session";
 import type { Metadata } from "next";
 
 import { TradeTable } from "@/components/journal/trade-table";
@@ -10,7 +11,8 @@ import { Input } from "@/components/ui/input";
 
 export const metadata: Metadata = { title: "Trading Journal" };
 
-export default function JournalPage() {
+export default async function JournalPage() {
+  await requireUser();
   return (
     <>
       <PageHeader

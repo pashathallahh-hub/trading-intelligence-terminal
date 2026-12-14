@@ -1,4 +1,5 @@
 import { Globe2, Layers3 } from "lucide-react";
+import { requireUser } from "@/lib/supabase/session";
 import type { Metadata } from "next";
 
 import { PageHeader } from "@/components/layout/page-header";
@@ -30,7 +31,8 @@ const preferences = [
   },
 ];
 
-export default function SettingsPage() {
+export default async function SettingsPage() {
+  await requireUser();
   return (
     <>
       <PageHeader

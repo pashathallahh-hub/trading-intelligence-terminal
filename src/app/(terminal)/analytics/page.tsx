@@ -13,6 +13,7 @@ import {
   TrendingDown,
   Wallet,
 } from "lucide-react";
+import { requireUser } from "@/lib/supabase/session";
 import type { Metadata } from "next";
 
 import { PageHeader } from "@/components/layout/page-header";
@@ -55,7 +56,8 @@ const breakdowns = [
   },
 ];
 
-export default function AnalyticsPage() {
+export default async function AnalyticsPage() {
+  await requireUser();
   return (
     <>
       <PageHeader

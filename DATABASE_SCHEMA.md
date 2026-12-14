@@ -33,7 +33,11 @@ Keep Stage 3 validation before writes. Send exact decimal strings for margin and
 
 ## Access and indexes
 
-RLS is enabled with zero policies. The migration revokes all table and trigger function privileges from PUBLIC, anon, authenticated and service_role, including default grants. RLS alone cannot restrict a bypass role. Owners and database administrators remain privileged. Stage 4C must explicitly grant minimum access and enforce ownership for reads and writes.
+Stage 4A enables RLS with zero policies. The migration revokes all table and trigger function privileges from PUBLIC, anon, authenticated and service_role, including default grants. RLS alone cannot restrict a bypass role. Owners and database administrators remain privileged. The [Stage 4C migration](supabase/migrations/20261214000100_trades_owner_policies.sql) runs second and retains RLS. Neither migration has been applied remotely.
+
+Stage 4C grants authenticated users schema USAGE, table SELECT and DELETE, and column-specific INSERT and UPDATE. Only trade inputs are writable. INSERT also requires user_id. The generated id, created_at and updated_at are excluded from both write grants. UPDATE excludes user_id. No grants go to anon or service_role.
+
+Exactly four policies target authenticated users. SELECT and DELETE check the existing owner. INSERT checks the new owner. UPDATE checks both. Each compares user_id with `(select auth.uid())`. See the [authentication guide](docs/auth-security-v1.md) for local isolation tests and required Dashboard restrictions.
 
 In addition to the UUID primary key, three nonunique indexes support per-owner queries.
 

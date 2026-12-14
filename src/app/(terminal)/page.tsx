@@ -1,3 +1,4 @@
+import { requireUser } from "@/lib/supabase/session";
 import {
   ArrowRight,
   BarChart3,
@@ -30,7 +31,8 @@ const metrics = [
   },
 ] satisfies MetricDefinition[];
 
-export default function OverviewPage() {
+export default async function OverviewPage() {
+  await requireUser();
   return (
     <>
       <PageHeader

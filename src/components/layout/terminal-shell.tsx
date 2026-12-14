@@ -17,6 +17,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
+import { LogoutButton } from "@/components/auth/logout-button";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
@@ -89,7 +90,8 @@ function Sidebar({
         })}
       </nav>
 
-      <div className="mt-auto p-4 pt-8">
+      <div className="mt-auto space-y-3 p-4 pt-8">
+        <LogoutButton />
         <div className="flex items-center gap-2.5 rounded-lg border border-border bg-card px-3 py-3">
           <span className="grid size-8 shrink-0 place-items-center rounded-md border border-border bg-accent text-muted-foreground">
             <Layers3 aria-hidden="true" className="size-4" />

@@ -14,7 +14,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:smoke": "node --test tests/routes.test.mjs",
-    "test": "tsx --test tests/financial/*.test.ts"
+    "test": "tsx --test tests/financial/*.test.ts tests/security/*.test.ts"
   },
   "dependencies": {
     "@fontsource-variable/geist": "5.3.1",
@@ -32,6 +32,7 @@
     "tailwind-merge": "3.7.3"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "24.19.5",
     "@types/react": "19.3.3",

@@ -4,10 +4,14 @@ import { cookies } from "next/headers";
 import { getSupabaseConfig } from "./env";
 
 export async function createClient(responseHeaders?: Headers) {
-  const { url, publishableKey } = getSupabaseConfig();
   const cookieStore = await cookies();
+  const { url, publishableKey } = getSupabaseConfig();
 
   return createServerClient(url, publishableKey, {
+    cookieOptions: {
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+    },
     cookies: {
       getAll() {
         return cookieStore.getAll();
@@ -18,7 +22,7 @@ export async function createClient(responseHeaders?: Headers) {
             cookieStore.set(name, value, options);
           }
         } catch (error) {
-          // Server Components have a read-only cookie store. Stage 4C handles refresh.
+          // Server Components have a read-only cookie store. The proxy handles refresh.
           if (
             error instanceof Error &&
             error.message.startsWith(
