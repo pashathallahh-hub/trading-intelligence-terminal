@@ -56,13 +56,15 @@ A BTCUSDT trade with 20 USDT initial margin and 5× leverage has 100 USDT openin
 
 The pure TypeScript functions accept the types in [trade.ts](../src/types/trade.ts). Use plain decimal strings for money and prices, with a period as separator, digits before the period and no grouping or exponent. Keep decimal strings through any future database transport. The engine rejects invalid input with a field-specific error.
 
-| Input                           | Engine contract                                               | Future PostgreSQL assumption             |
-| ------------------------------- | ------------------------------------------------------------- | ---------------------------------------- |
-| Initial margin                  | Positive, up to 20 whole digits and 8 fractional digits       | NUMERIC(28,8)                            |
-| Entry, exit and optional prices | Positive, up to 20 whole digits and 18 fractional digits      | NUMERIC(38,18)                           |
-| Leverage                        | Positive safe integer from 1×, optional inclusive maxLeverage | `INTEGER NOT NULL CHECK (leverage >= 1)` |
+| Input                           | Engine contract                                               | Stage 4A PostgreSQL storage                                                                 |
+| ------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Initial margin                  | Positive, up to 20 whole digits and 8 fractional digits       | NUMERIC(28,8)                                                                               |
+| Entry, exit and optional prices | Positive, up to 20 whole digits and 18 fractional digits      | NUMERIC(38,18)                                                                              |
+| Leverage                        | Positive safe integer from 1×, optional inclusive maxLeverage | `NUMERIC NOT NULL CHECK (leverage BETWEEN 1 AND 2147483647 AND leverage = trunc(leverage))` |
 
-The TypeScript engine rejects fractional leverage. Future writes must also respect the PostgreSQL INTEGER maximum of 2,147,483,647, which is lower than the TypeScript safe-integer limit. There is no default exchange maximum. Validate leverage before conversion from form text to prevent truncation or rounding of fractional values. Reject excess input scale before database writes.
+Leverage remains an integer in the application. Both the TypeScript engine and the database reject fractional leverage. The [Stage 4A migration](../supabase/migrations/20261214000000_create_trades.sql) intentionally uses `NUMERIC` without a fixed scale so the constraint sees the fraction before any rounding. A plain `INTEGER` column can round input before the check runs. Do not switch to `INTEGER` without a separate technical review.
+
+The database limits leverage to 2,147,483,647, below the TypeScript safe-integer limit. There is no default exchange maximum. Validate leverage before conversion from form text to prevent truncation or rounding of fractional values. Reject excess input scale before database writes.
 
 - [calculateExposure](../src/calculations/trade.ts) returns opening value and quantity as decimal strings. Repeating quotients use 128 significant digits.
 - [calculateTrade](../src/calculations/trade.ts) validates trade state and returns exposure, canonical gross P&L and outcome. The isolated decimal.js context uses 128 significant digits. Round gross P&L once to eight decimal places using ROUND_HALF_UP. Exact half units round away from zero. Normalize signed zero to 0.00000000. Classify the canonical amount by sign before display formatting.
