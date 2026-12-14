@@ -20,7 +20,7 @@ Open [localhost:3000](http://localhost:3000).
 | `/journal`   | Trading Journal       |
 | `/settings`  | Settings              |
 
-The shell requires no environment variables. Future milestones can document required variable names in `.env.example` and keep local values in `.env.local`. The Journal and Analytics controls are placeholders, and Settings displays the workspace defaults.
+The shell requires no environment variables. Follow the [Supabase setup guide](docs/supabase-setup.md) before using the client helpers. Never commit `.env.local`. The Journal and Analytics controls are placeholders, and Settings displays the workspace defaults.
 
 ## Checks
 
