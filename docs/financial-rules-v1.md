@@ -2,7 +2,7 @@
 
 **Gross P&L / Before Fees & Funding**
 
-This is the financial specification for the Trading Intelligence Terminal. It supersedes the earlier fill, cost allocation, net performance and ROI sections of the V1 project context. Stage 3 covers calculations and tests. The current shell still has placeholder wording from the earlier proposal.
+This is the financial specification for the Trading Intelligence Terminal. It supersedes the earlier fill, cost allocation, net performance and ROI sections of the V1 project context. Stage 3 covers calculations and tests. The Journal labels results Gross P&L. Overview and Analytics retain placeholder wording from the earlier proposal.
 
 ## Trade identity and lifecycle
 
@@ -13,7 +13,7 @@ One account and one portfolio cover manually recorded Bybit USDT linear perpetua
 | OPEN   | Symbol, LONG or SHORT, initial margin, opening leverage, entry price, opening time         | Opening exposure and base quantity. Exit price and close time are absent or null. Gross P&L and outcome are null. |
 | CLOSED | All opening fields plus a positive average exit price and closing time at or after opening | Full realized gross P&L and WIN, LOSS or BREAKEVEN                                                                |
 
-Stop loss and take profit are optional positive prices. Strategy and notes are optional text. They do not enter the calculation. A historical trade can be recorded directly as CLOSED. Future journal edits and deletion of closed trades require confirmation. Ordinary reopening and partial exits are unsupported.
+Stop loss and take profit are optional positive prices. Strategy and notes are optional text. They do not enter the calculation. A historical trade can be recorded directly as CLOSED. Corrections to CLOSED trades and deletion of any trade require confirmation. Ordinary reopening and partial exits are unsupported.
 
 Use Asia/Jakarta for display and reporting. Supply ISO dates and times with an explicit UTC offset or Z, to millisecond precision or coarser. The engine normalizes close times to UTC. Group calendar periods by the Jakarta close date. For example, 31 January at 17:00 UTC belongs to 1 February in Jakarta.
 
@@ -54,17 +54,17 @@ A BTCUSDT trade with 20 USDT initial margin and 5× leverage has 100 USDT openin
 
 ## Precision and module contract
 
-The pure TypeScript functions accept the types in [trade.ts](../src/types/trade.ts). Use plain decimal strings for money and prices, with a period as separator, digits before the period and no grouping or exponent. Keep decimal strings through any future database transport. The engine rejects invalid input with a field-specific error.
+The pure TypeScript functions accept the types in [trade.ts](../src/types/trade.ts). Use plain decimal strings for money and prices, with a period as separator, digits before the period and no grouping or exponent. The Journal transports margin and prices as exact decimal strings. Its table displays USDT amounts with at most one decimal unless rounding would hide a nonzero value. Prices retain significant digits. Details show canonical eight-decimal gross P&L. The engine rejects invalid input with a field-specific error.
 
-| Input                           | Engine contract                                               | Stage 4A PostgreSQL storage                                                                 |
-| ------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Initial margin                  | Positive, up to 20 whole digits and 8 fractional digits       | NUMERIC(28,8)                                                                               |
-| Entry, exit and optional prices | Positive, up to 20 whole digits and 18 fractional digits      | NUMERIC(38,18)                                                                              |
-| Leverage                        | Positive safe integer from 1×, optional inclusive maxLeverage | `NUMERIC NOT NULL CHECK (leverage BETWEEN 1 AND 2147483647 AND leverage = trunc(leverage))` |
+| Input                           | Engine contract                                          | Stage 4A PostgreSQL storage                                                                 |
+| ------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Initial margin                  | Positive, up to 20 whole digits and 8 fractional digits  | NUMERIC(28,8)                                                                               |
+| Entry, exit and optional prices | Positive, up to 20 whole digits and 18 fractional digits | NUMERIC(38,18)                                                                              |
+| Leverage                        | Integer 1–2,147,483,647, optional tighter maxLeverage    | `NUMERIC NOT NULL CHECK (leverage BETWEEN 1 AND 2147483647 AND leverage = trunc(leverage))` |
 
 Leverage remains an integer in the application. Both the TypeScript engine and the database reject fractional leverage. The [Stage 4A migration](../supabase/migrations/20261214000000_create_trades.sql) intentionally uses `NUMERIC` without a fixed scale so the constraint sees the fraction before any rounding. A plain `INTEGER` column can round input before the check runs. Do not switch to `INTEGER` without a separate technical review.
 
-The database limits leverage to 2,147,483,647, below the TypeScript safe-integer limit. There is no default exchange maximum. Validate leverage before conversion from form text to prevent truncation or rounding of fractional values. Reject excess input scale before database writes.
+The engine and database share the same storage ceiling of 2,147,483,647. There is no default exchange maximum. Validate leverage before conversion from form text to prevent truncation or rounding of fractional values. Reject excess input scale before database writes.
 
 - [calculateExposure](../src/calculations/trade.ts) returns opening value and quantity as decimal strings. Repeating quotients use 128 significant digits.
 - [calculateTrade](../src/calculations/trade.ts) validates trade state and returns exposure, canonical gross P&L and outcome. The isolated decimal.js context uses 128 significant digits. Round gross P&L once to eight decimal places using ROUND_HALF_UP. Exact half units round away from zero. Normalize signed zero to 0.00000000. Classify the canonical amount by sign before display formatting.

@@ -31,4 +31,4 @@ const supabase = await createClient();
 
 The server helper awaits Next.js cookies. Server Components can read cookies. Server Actions and Route Handlers can also write cookies. In a Route Handler, pass a mutable `Headers` instance to `await createClient(headers)` and include those headers in the returned response so Supabase cache controls accompany cookie writes. Never cache responses that set session cookies.
 
-Stage 4C uses Next.js 16 `src/proxy.ts` for refresh and verifies claims again on the server. The terminal has no journal database calls yet. Local builds and route checks do not test live project connectivity or authenticated sessions.
+Stage 4C uses Next.js 16 `src/proxy.ts` for refresh and verifies claims again on the server. The Journal requires both migrations in [Trade storage and ownership](../DATABASE_SCHEMA.md). Its Server Actions use the cookie-bound SSR client and verify ownership independently. Local builds and route checks do not test live project connectivity or authenticated sessions.

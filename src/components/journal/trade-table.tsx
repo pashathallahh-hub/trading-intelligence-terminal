@@ -1,4 +1,4 @@
-import { BookOpen } from "lucide-react";
+import { ArrowLeftRight, BookOpen } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -11,7 +11,12 @@ import {
 } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 
-const recentColumns = [
+import type { TradePage } from "@/lib/trades/queries";
+import { TradeRows } from "./trade-rows";
+import { JournalPagination } from "./journal-pagination";
+
+type Column = { label: string; numeric?: boolean };
+const recentColumns: Column[] = [
   { label: "Symbol" },
   { label: "Direction" },
   { label: "Strategy" },
@@ -19,21 +24,30 @@ const recentColumns = [
   { label: "Net P&L", numeric: true },
 ];
 
-const journalColumns = [
+const journalColumns: Column[] = [
   { label: "Symbol" },
   { label: "Direction" },
   { label: "Status" },
+  { label: "Actions" },
+  { label: "Gross P&L", numeric: true },
+  { label: "Initial Margin", numeric: true },
+  { label: "Leverage", numeric: true },
+  { label: "Position Value", numeric: true },
+  { label: "Entry Price", numeric: true },
+  { label: "Exit Price", numeric: true },
   { label: "Strategy" },
-  { label: "Opened at" },
-  { label: "Closed at" },
-  { label: "Net P&L", numeric: true },
+  { label: "Opened At" },
+  { label: "Closed At" },
 ];
 
-export function TradeTable({ recent = false }: { recent?: boolean }) {
+type TableProps =
+  { recent: true; history?: never } | { recent?: false; history: TradePage };
+
+export function TradeTable({ recent, history }: TableProps) {
   const title = recent ? "Recent trades" : "Trade history";
   const description = recent
     ? "Your latest closed positions."
-    : "Positions and results from your journal.";
+    : "Amounts in USDT · Times in WIB (UTC+7)";
   const columns = recent ? recentColumns : journalColumns;
 
   return (
@@ -44,6 +58,12 @@ export function TradeTable({ recent = false }: { recent?: boolean }) {
             {title}
           </h2>
           <p className="mt-1 text-xs text-muted-foreground">{description}</p>
+          {history && history.total > 0 && (
+            <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground @min-[68rem]/main:hidden">
+              <ArrowLeftRight aria-hidden="true" className="size-3.5" />
+              Scroll sideways for more columns
+            </p>
+          )}
         </header>
         <div
           role="region"
@@ -58,26 +78,40 @@ export function TradeTable({ recent = false }: { recent?: boolean }) {
                 {columns.map(({ label, numeric }) => (
                   <TableHead
                     key={label}
-                    className={cn(numeric && "text-right")}
+                    className={cn(
+                      numeric && "text-right",
+                      !recent && "h-14 px-3",
+                      !recent &&
+                        label === "Symbol" &&
+                        "sticky left-0 border-r border-border bg-background",
+                    )}
                   >
                     {label}
                   </TableHead>
                 ))}
               </TableRow>
             </TableHeader>
-            <TableBody />
+            <TableBody>
+              {history && (
+                <TradeRows trades={history.trades} page={history.page} />
+              )}
+            </TableBody>
           </Table>
         </div>
-        <EmptyState
-          icon={BookOpen}
-          title={recent ? "No closed trades yet" : "No trades recorded"}
-          description={
-            recent
-              ? "Closed trades you record in the journal will appear here."
-              : "Your manually entered positions will appear here."
-          }
-          className="py-6 sm:py-7"
-        />
+        {history && history.total > 0 ? (
+          <JournalPagination page={history.page} total={history.total} />
+        ) : (
+          <EmptyState
+            icon={BookOpen}
+            title={recent ? "No closed trades yet" : "No trades recorded"}
+            description={
+              recent
+                ? "Closed trades you record in the journal will appear here."
+                : "Your manually entered positions will appear here."
+            }
+            className="py-6 sm:py-7"
+          />
+        )}
       </Card>
     </section>
   );

@@ -1,29 +1,37 @@
-import { ArrowLeftRight, ListFilter, Plus, Search, Tags } from "lucide-react";
+import { ArrowLeftRight, ListFilter, Search, Tags } from "lucide-react";
 import { requireUser } from "@/lib/supabase/session";
 import type { Metadata } from "next";
 
-import { TradeTable } from "@/components/journal/trade-table";
+import { Suspense } from "react";
+import {
+  JournalHistory,
+  JournalLoading,
+} from "@/components/journal/journal-history";
+import { listTrades } from "@/lib/trades/repository";
 import { PageHeader } from "@/components/layout/page-header";
-import { Button } from "@/components/ui/button";
+import { JournalFeedback } from "@/components/journal/journal-feedback";
+import { AddTradeDialog } from "@/components/journal/add-trade-dialog";
 import { Card } from "@/components/ui/card";
 import { FilterPlaceholder } from "@/components/ui/filter-placeholder";
 import { Input } from "@/components/ui/input";
 
 export const metadata: Metadata = { title: "Trading Journal" };
 
-export default async function JournalPage() {
+async function History({ page }: { page?: string | string[] }) {
+  return <JournalHistory result={await listTrades(page)} />;
+}
+
+export default async function JournalPage({
+  searchParams,
+}: PageProps<"/journal">) {
   await requireUser();
+  const { page } = await searchParams;
   return (
     <>
       <PageHeader
         title="Trading Journal"
-        description="Review your perpetual positions and fills."
-        action={
-          <Button disabled>
-            <Plus aria-hidden="true" />
-            Add Trade
-          </Button>
-        }
+        description="Review your open and closed perpetual trades."
+        action={<AddTradeDialog />}
       />
       <div className="space-y-4 sm:space-y-5">
         <Card
@@ -48,7 +56,11 @@ export default async function JournalPage() {
           <FilterPlaceholder label="Direction" icon={ArrowLeftRight} />
           <FilterPlaceholder label="Strategy" icon={Tags} />
         </Card>
-        <TradeTable />
+        <JournalFeedback>
+          <Suspense key={String(page)} fallback={<JournalLoading />}>
+            <History page={page} />
+          </Suspense>
+        </JournalFeedback>
       </div>
     </>
   );
