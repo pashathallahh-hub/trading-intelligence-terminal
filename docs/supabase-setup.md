@@ -31,4 +31,10 @@ const supabase = await createClient();
 
 The server helper awaits Next.js cookies. Server Components can read cookies. Server Actions and Route Handlers can also write cookies. In a Route Handler, pass a mutable `Headers` instance to `await createClient(headers)` and include those headers in the returned response so Supabase cache controls accompany cookie writes. Never cache responses that set session cookies.
 
-Stage 4C uses Next.js 16 `src/proxy.ts` for refresh and verifies claims again on the server. The Journal requires both migrations in [Trade storage and ownership](../DATABASE_SCHEMA.md). Its Server Actions use the cookie-bound SSR client and verify ownership independently. Local builds and route checks do not test live project connectivity or authenticated sessions.
+Stage 4C uses Next.js 16 `src/proxy.ts` for refresh and verifies claims again on the server. The Journal, Overview and Analytics require both migrations in [Trade storage and ownership](../DATABASE_SCHEMA.md). Its Server Actions use the cookie-bound SSR client and verify ownership independently. Local builds and route checks do not test live project connectivity or authenticated sessions.
+
+## Private reporting verification
+
+Use the same confirmed owner and public configuration for all three pages. The server-only repositories read the session from cookies, verify the owner and rely on authenticated RLS. No additional keys, migrations or grants are needed for reporting. Keep public signups and anonymous sign-ins disabled.
+
+A healthy Auth endpoint alone cannot verify trade access. Follow the [read-only reconciliation steps](performance-analytics-v1.md#verification-and-limits) in the owner's authenticated browser. Hosted reconciliation remains pending. Use only isolated fixtures for write tests.

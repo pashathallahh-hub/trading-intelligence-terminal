@@ -14,7 +14,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:smoke": "node --test tests/routes.test.mjs",
-    "test": "tsx --test tests/financial/*.test.ts tests/journal/*.test.ts tests/security/*.test.ts"
+    "test": "tsx --test tests/financial/*.test.ts tests/journal/*.test.ts tests/performance/*.test.ts tests/security/*.test.ts"
   },
   "dependencies": {
     "@fontsource-variable/geist": "5.3.1",

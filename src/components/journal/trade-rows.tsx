@@ -41,6 +41,7 @@ function GrossPnl({ result }: Pick<Trade, "result">) {
   const { outcome } = result;
   return (
     <span
+      title={formatDecimal(result.grossPnlUsdt) + " USDT"}
       className={cn(
         "font-medium",
         outcome === "WIN" && "text-positive",
@@ -109,9 +110,19 @@ export function TradeRows({
       <td className="text-right">
         <GrossPnl result={result} />
       </td>
-      <td className="text-right">{formatUsdt(input.initialMarginUsdt)}</td>
+      <td
+        className="text-right"
+        title={formatDecimal(input.initialMarginUsdt) + " USDT"}
+      >
+        {formatUsdt(input.initialMarginUsdt)}
+      </td>
       <td className="text-right">{input.leverage}×</td>
-      <td className="text-right">{formatUsdt(result.positionValueUsdt)}</td>
+      <td
+        className="text-right"
+        title={formatDecimal(result.positionValueUsdt) + " USDT"}
+      >
+        {formatUsdt(result.positionValueUsdt)}
+      </td>
       <td className="text-right">{formatDecimal(input.entryPrice)}</td>
       <td className="text-right">
         {input.exitPrice ? formatDecimal(input.exitPrice) : <Unavailable />}

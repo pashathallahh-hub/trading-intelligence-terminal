@@ -2,7 +2,7 @@
 
 **Gross P&L / Before Fees & Funding**
 
-This is the financial specification for the Trading Intelligence Terminal. It supersedes the earlier fill, cost allocation, net performance and ROI sections of the V1 project context. Stage 3 covers calculations and tests. The Journal labels results Gross P&L. Overview and Analytics retain placeholder wording from the earlier proposal.
+This is the financial specification for the Trading Intelligence Terminal. It supersedes the earlier fill, cost allocation, net performance and ROI sections of the V1 project context. The Journal, Overview and Analytics use one Decimal.js engine for gross P&L before fees and funding. See [realized reporting](performance-analytics-v1.md) for page coverage and filters.
 
 ## Trade identity and lifecycle
 
@@ -74,9 +74,11 @@ The engine and database share the same storage ceiling of 2,147,483,647. There i
 
 1. Exclude OPEN trades. Count every CLOSED trade individually. Aggregate the rounded per-trade results, preserving eight decimal places.
 2. Win rate is 100 × wins ÷ closed trades. Breakeven is a separate outcome included in the denominator.
-3. Profit factor is total positive gross P&L divided by the magnitude of total negative gross P&L. With no losses return null. Display **—** with “No losing trades in this period.” With only losses the factor is zero.
+3. Profit factor is total positive gross P&L divided by the magnitude of total negative gross P&L. With no losses return null. Display **—**. For a nonempty selection without losses, the KPI explains “No losing trades”. With only losses the factor is zero.
 4. Group identical closing instants into one event for the cumulative curve and drawdown only. Order events chronologically. Start cumulative P&L and running peak at zero for each selection.
 5. Add each event to cumulative gross P&L. Update the peak to the greater of its previous value and the new cumulative amount. Drawdown is peak minus cumulative P&L, in USDT. Maximum drawdown is the largest such decline, including a loss from the initial zero.
 6. With no closed trades, return zero counts, an empty series, zero summed P&L and null for win rate, profit factor and maximum drawdown. Use the count to distinguish an empty selection from measured breakeven.
+
+Display USDT totals and drawdown to at most one decimal. Preserve the significant digits of tiny nonzero amounts that would otherwise round to zero. Win rate uses at most one decimal and profit factor at most two. Compact labels omit trailing zeros. Use canonical amounts for comparisons, including after a historical correction.
 
 Run `npm test` to verify financial rules independently of the application shell.

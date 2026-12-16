@@ -55,3 +55,9 @@ In addition to the UUID primary key, three nonunique indexes support per-owner q
 - `(user_id, opened_at DESC)` for journal history.
 - `(user_id, closed_at DESC) WHERE closed_at IS NOT NULL` for realized reporting periods.
 - `(user_id, status)` for filtering open and closed trades.
+
+## Reporting access
+
+Overview and Analytics read the existing owner's trades through the authenticated SELECT policy. The [reporting service](docs/performance-analytics-v1.md) scans CLOSED records by closing time and UUID. Overview counts OPEN records separately. No report tables, stored totals, additional privileges or Stage 6 migrations are required.
+
+The isolated PostgreSQL tests exercise the repository migrations. The owner-confirmed hosted deployment above is separate from reconciliation of live results, which remains pending.

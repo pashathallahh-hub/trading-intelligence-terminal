@@ -1,3 +1,7 @@
+import Link from "next/link";
+import { Pnl } from "@/components/performance/pnl";
+import { displayWib } from "@/lib/trades/display";
+import type { aggregateReport } from "@/lib/performance/report";
 import { ArrowLeftRight, BookOpen } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
@@ -20,8 +24,8 @@ const recentColumns: Column[] = [
   { label: "Symbol" },
   { label: "Direction" },
   { label: "Strategy" },
-  { label: "Closed at" },
-  { label: "Net P&L", numeric: true },
+  { label: "Closed at (WIB)" },
+  { label: "Gross P&L", numeric: true },
 ];
 
 const journalColumns: Column[] = [
@@ -41,12 +45,17 @@ const journalColumns: Column[] = [
 ];
 
 type TableProps =
-  { recent: true; history?: never } | { recent?: false; history: TradePage };
+  | {
+      recent: true;
+      rows?: ReturnType<typeof aggregateReport>["recent"];
+      history?: never;
+    }
+  | { recent?: false; rows?: never; history: TradePage };
 
-export function TradeTable({ recent, history }: TableProps) {
+export function TradeTable({ recent, history, rows }: TableProps) {
   const title = recent ? "Recent trades" : "Trade history";
   const description = recent
-    ? "Your latest closed positions."
+    ? "Latest closes · USDT"
     : "Amounts in USDT · Times in WIB (UTC+7)";
   const columns = recent ? recentColumns : journalColumns;
 
@@ -54,6 +63,14 @@ export function TradeTable({ recent, history }: TableProps) {
     <section aria-labelledby="trade-table-title">
       <Card>
         <header className="px-4 py-4 sm:px-5">
+          {recent && (
+            <Link
+              href="/journal"
+              className="float-right py-2 text-xs font-medium text-primary hover:underline"
+            >
+              View All
+            </Link>
+          )}
           <h2 id="trade-table-title" className="text-sm font-semibold">
             {title}
           </h2>
@@ -65,40 +82,85 @@ export function TradeTable({ recent, history }: TableProps) {
             </p>
           )}
         </header>
-        <div
-          role="region"
-          aria-label={`${title} table`}
-          tabIndex={0}
-          className="overflow-x-auto border-t border-border focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
-        >
-          <Table className={recent ? "min-w-[27rem]" : "min-w-[43rem]"}>
-            <caption className="sr-only">{title}</caption>
-            <TableHeader className="bg-background/35">
-              <TableRow>
-                {columns.map(({ label, numeric }) => (
-                  <TableHead
-                    key={label}
-                    className={cn(
-                      numeric && "text-right",
-                      !recent && "h-14 px-3",
-                      !recent &&
-                        label === "Symbol" &&
-                        "sticky left-0 border-r border-border bg-background",
-                    )}
+        {(!recent || !!rows?.length) && (
+          <div
+            role="region"
+            aria-label={`${title} table`}
+            tabIndex={0}
+            className="overflow-x-auto border-t border-border focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+          >
+            <Table
+              className={
+                recent
+                  ? "@max-[44rem]/main:block @max-[44rem]/main:[&_thead]:sr-only @max-[44rem]/main:[&_tbody]:block"
+                  : "min-w-[43rem]"
+              }
+            >
+              <caption className="sr-only">{title}</caption>
+              <TableHeader className="bg-background/35">
+                <TableRow>
+                  {columns.map(({ label, numeric }) => (
+                    <TableHead
+                      key={label}
+                      className={cn(
+                        numeric && "text-right",
+                        !recent && "h-14 px-3",
+                        !recent &&
+                          label === "Symbol" &&
+                          "sticky left-0 border-r border-border bg-background",
+                      )}
+                    >
+                      {label}
+                    </TableHead>
+                  ))}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {rows?.map((row) => (
+                  <TableRow
+                    key={row.id}
+                    className="whitespace-nowrap text-[0.8125rem] tabular-nums last:border-0 [&>*]:px-4 [&>*]:py-3 sm:[&>*]:px-5 @max-[44rem]/main:grid @max-[44rem]/main:grid-cols-2 @max-[44rem]/main:gap-1 @max-[44rem]/main:px-4 @max-[44rem]/main:py-3 @max-[44rem]/main:[&>*]:p-0"
                   >
-                    {label}
-                  </TableHead>
+                    <th
+                      scope="row"
+                      className="truncate text-left font-semibold"
+                    >
+                      {row.symbol}
+                    </th>
+                    <td
+                      className={
+                        row.side === "LONG" ? "text-positive" : "text-negative"
+                      }
+                    >
+                      {row.side}
+                    </td>
+                    <td
+                      className="max-w-48 truncate @max-[44rem]/main:text-right @max-[44rem]/main:text-muted-foreground"
+                      title={row.strategy ?? undefined}
+                    >
+                      {row.strategy?.trim() || "—"}
+                    </td>
+                    <td className="@max-[44rem]/main:col-span-2 @max-[44rem]/main:text-xs @max-[44rem]/main:text-muted-foreground">
+                      {row.closedAt && displayWib(row.closedAt)}
+                    </td>
+                    <td className="text-right font-medium @max-[44rem]/main:col-start-2 @max-[44rem]/main:row-start-1 @max-[44rem]/main:whitespace-normal @max-[44rem]/main:wrap-anywhere">
+                      <span className="mr-1 text-xs text-muted-foreground @min-[44rem]/main:hidden">
+                        P&L
+                      </span>
+                      {row.grossPnlUsdt != null && (
+                        <Pnl value={row.grossPnlUsdt} />
+                      )}
+                    </td>
+                  </TableRow>
                 ))}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {history && (
-                <TradeRows trades={history.trades} page={history.page} />
-              )}
-            </TableBody>
-          </Table>
-        </div>
-        {history && history.total > 0 ? (
+                {history && (
+                  <TradeRows trades={history.trades} page={history.page} />
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+        {rows?.length ? null : history && history.total > 0 ? (
           <JournalPagination page={history.page} total={history.total} />
         ) : (
           <EmptyState

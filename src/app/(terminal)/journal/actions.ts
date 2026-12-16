@@ -12,10 +12,16 @@ import {
   type DeleteResult,
 } from "@/lib/trades/delete";
 
+function refreshTradeViews() {
+  revalidatePath("/");
+  revalidatePath("/analytics");
+  revalidatePath("/journal");
+}
+
 export async function createTrade(form: FormData): Promise<CreationResult> {
   try {
     const result = await insertTrade(await createClient(), form);
-    if (result.ok) revalidatePath("/journal");
+    if (result.ok) refreshTradeViews();
     return result;
   } catch {
     return {
@@ -54,7 +60,7 @@ async function save(
       version,
       form,
     );
-    if (result.ok) revalidatePath("/journal");
+    if (result.ok) refreshTradeViews();
     return result;
   } catch {
     return {
@@ -78,7 +84,7 @@ export async function deleteTrade(
 ): Promise<DeleteResult> {
   try {
     const result = await removeTrade(await createClient(), id, version);
-    if (result.ok) revalidatePath("/journal");
+    if (result.ok) refreshTradeViews();
     return result;
   } catch {
     return unconfirmedDelete;

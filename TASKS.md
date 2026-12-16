@@ -9,10 +9,15 @@
 - [x] Stage 4B. Approve [Supabase configuration](docs/supabase-setup.md) and browser and server client helpers.
 - [x] Stage 4C. Implement [private authentication and trade ownership](docs/auth-security-v1.md).
 - [x] Stages 5A.1–5A.5. Validate and map trades, paginate private history, create, view, correct, close and permanently delete individual records.
+- [x] Stage 5A.6. Verify Journal workflows and document recovery. Stage 5 checkpoint `481ea87`.
+- [x] Stages 6.1–6.2. Define [realized reporting](docs/performance-analytics-v1.md), owner-scoped retrieval, Jakarta periods and decimal aggregation.
+- [x] Stage 6.3. Connect Overview, recent closes and the separate OPEN count.
+- [x] Stage 6.4. Connect Analytics, URL filters, drawdown, outcomes and grouped results.
+- [x] Stage 6.5. Reconcile all three pages with synthetic data and refine responsive charts and tables.
 
 ## In review
 
-- [ ] Stage 5A.6. Review final verification and the [recovery runbook](docs/database-backup-and-recovery.md) before the combined Stage 5 checkpoint.
+- [ ] Stage 6.6. Review final regression results and documentation before authorizing the combined Stage 6 checkpoint.
 
 ## Optional verification
 
@@ -21,7 +26,6 @@ Historical Bybit reconciliation is optional. V1 uses manual entry and requires n
 ## Remaining
 
 - [ ] Implement Journal search and filters.
-- [ ] Align remaining Overview and Analytics placeholder terminology with gross P&L.
-- [ ] Connect Analytics to closed trades, Jakarta reporting periods and the shared calculations.
-- [ ] Connect Overview and verify reconciliation across screens.
-- [ ] Verify recovery and export, deploy privately and complete V1 sign-off.
+- [ ] Reconcile hosted results read-only when the confirmed owner's session is available.
+- [ ] Verify backup coverage and rehearse the [recovery runbook](docs/database-backup-and-recovery.md) on a disposable target.
+- [ ] Verify export, private deployment and final V1 sign-off.

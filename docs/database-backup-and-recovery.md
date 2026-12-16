@@ -1,6 +1,6 @@
 # Trading Journal backup and recovery
 
-This is a runbook. Stage 5A.6 did not export a hosted database or test a backup restore. Passing application tests does not prove recoverability.
+**Rehearsal pending.** No production export or restore drill was performed during Stage 5A.6 or Stage 6 verification. Local policy tests and synthetic report reconciliation do not prove backup availability or recoverability.
 
 ## Choose a recovery method
 
@@ -93,6 +93,7 @@ WHERE tgrelid = 'public.trades'::regclass AND NOT tgisinternal;
 
 - Require zero orphans, RLS enabled, exactly four authenticated ownership policies and the [documented grants, indexes, constraints and trigger](../DATABASE_SCHEMA.md). Compare table and column privileges with both migrations. Test anonymous denial, cross-owner isolation, conflict handling and the ban on reopening with disposable identities and records only.
 - Point an isolated application build at the drill project. Check pagination, WIB timestamps, exact prices, margin and leverage. Recompute results with the [financial engine](../src/calculations/trade.ts) from text-cast numeric inputs and compare per ID with pre-export results. OPEN trades have no realized outcome. For CLOSED trades compare signed eight-decimal gross P&L, outcome and summed canonical results. Check LONG, SHORT, breakeven and tiny nonzero results against the [rules](financial-rules-v1.md). Never reconcile using the rounded table labels.
+- On the restored copy, reconcile [Overview and Analytics](performance-analytics-v1.md) with all restored Journal pages. Compare canonical CLOSED totals, outcome counts, maximum drawdown, grouped results and latest closes. Verify the separate OPEN count. Use identical Jakarta date coverage when checking monthly results. The reports are derived from trade rows and require no separate export.
 - Record the drill date, backup age, elapsed restore time, checks and discrepancies. Retain the last known good backup until a replacement has passed a restore drill. Securely retire test copies when finished. For a real recovery, approve the data-loss window, freeze writes, retain a rollback copy and verify the restored target before switching traffic.
 
 ## Separate Auth and platform recovery
