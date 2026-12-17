@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --background: #101215;
+  --foreground: #f0f1f3;
+  --card: #17191e;
+  --card-foreground: var(--foreground);
+  --popover: #1b1e24;
+  --popover-foreground: var(--foreground);
+  --primary: #edbd72;
+  --primary-foreground: #21180b;
+  --secondary: #22252c;
+  --secondary-foreground: var(--foreground);
+  --muted: #20232a;
+  --muted-foreground: #a1a6b1;
+  --accent: #22252c;
+  --accent-foreground: var(--foreground);
+  --destructive: #f18d95;
+  --border: #2a2d35;
+  --input: #30343d;
+  --ring: #edbd72;
+  --sidebar: #13151a;
+  --sidebar-foreground: var(--foreground);
+  --positive: #73d6a4;
+  --negative: #f18d95;
+  --radius: 0.625rem;
+}
+
+@theme inline {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --radius-md: calc(var(--radius) - 3px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 3px);
+}
+
+@layer base {
+  body {
+    @apply min-w-0 bg-background font-sans text-foreground antialiased;
+  }
+
+  ::selection {
+    @apply bg-primary text-primary-foreground;
+  }
+}
+
+@layer components {
+  .chart-grid {
+    background-image:
+      linear-gradient(to right, var(--border) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+    background-size: calc(100% / 8) calc(100% / 4);
+    mask-image: radial-gradient(ellipse at center, transparent 21%, #000 90%);
+  }
+}
